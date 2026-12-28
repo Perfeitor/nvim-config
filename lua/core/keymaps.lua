@@ -99,6 +99,13 @@ map("v", "<leader>cf", vim.lsp.buf.format, { desc = "LSP: Format (range)" })
 map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", { desc = "Diagnostics" })
 map("n", "<C-w>T", "<cmd>tab split<CR>", { desc = "Window: Open copy in new tab" })
 
+-- Git: blame & history
+map("n", "<leader>gb", "<cmd>Gitsigns blame<CR>", { desc = "Git: Blame panel" })
+map("n", "<leader>gB", "<cmd>Gitsigns blame_line<CR>", { desc = "Git: Blame current line" })
+map("n", "<leader>gl", telescope.git_bcommits, { desc = "Git: File history" })
+map("x", "<leader>gl", telescope.git_bcommits_range, { desc = "Git: Selection history" })
+map("n", "<leader>gL", telescope.git_commits, { desc = "Git: Repo history" })
+
 -- Tabs (pairs with tabby.nvim tabline)
 map("n", "<leader><Tab><Left>", "<cmd>tabprevious<CR>", { desc = "Tab: Previous" })
 map("n", "<leader><Tab><Right>", "<cmd>tabnext<CR>", { desc = "Tab: Next" })
