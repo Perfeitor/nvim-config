@@ -100,15 +100,49 @@ map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", { desc = "Diagnost
 map("n", "<C-w>T", "<cmd>tab split<CR>", { desc = "Window: Open copy in new tab" })
 
 -- Git: blame & history
-local function toggle_git_blame()
+local function find_git_blame_win()
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    local buf = vim.api.nvim_win_get_buf(win)
-    if vim.bo[buf].filetype == "gitsigns-blame" then
-      vim.api.nvim_win_close(win, true)
-      return
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "gitsigns-blame" then
+      return win
     end
   end
+end
+
+local git_blame_opening = false
+
+local function toggle_git_blame()
+  local orig_win = vim.api.nvim_get_current_win()
+  local blame_win = find_git_blame_win()
+  if blame_win then
+    vim.api.nvim_win_close(blame_win, true)
+    return
+  end
+  if git_blame_opening then
+    return
+  end
+  git_blame_opening = true
   vim.cmd("Gitsigns blame")
+
+  -- Gitsigns opens the blame split asynchronously and focuses it; keep focus
+  -- on the original window once the panel appears.
+  local attempts = 0
+  local function restore_focus()
+    attempts = attempts + 1
+    if not vim.api.nvim_win_is_valid(orig_win) or attempts > 200 then
+      git_blame_opening = false
+      return
+    end
+    local win = find_git_blame_win()
+    if win then
+      if vim.api.nvim_get_current_win() == win then
+        vim.api.nvim_set_current_win(orig_win)
+      end
+      git_blame_opening = false
+      return
+    end
+    vim.defer_fn(restore_focus, 10)
+  end
+  vim.defer_fn(restore_focus, 10)
 end
 
 map("n", "<leader>gb", toggle_git_blame, { desc = "Git: Toggle blame panel" })
