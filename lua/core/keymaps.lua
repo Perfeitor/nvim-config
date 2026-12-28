@@ -100,7 +100,18 @@ map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<CR>", { desc = "Diagnost
 map("n", "<C-w>T", "<cmd>tab split<CR>", { desc = "Window: Open copy in new tab" })
 
 -- Git: blame & history
-map("n", "<leader>gb", "<cmd>Gitsigns blame<CR>", { desc = "Git: Blame panel" })
+local function toggle_git_blame()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if vim.bo[buf].filetype == "gitsigns-blame" then
+      vim.api.nvim_win_close(win, true)
+      return
+    end
+  end
+  vim.cmd("Gitsigns blame")
+end
+
+map("n", "<leader>gb", toggle_git_blame, { desc = "Git: Toggle blame panel" })
 map("n", "<leader>gB", "<cmd>Gitsigns blame_line<CR>", { desc = "Git: Blame current line" })
 map("n", "<leader>gl", telescope.git_bcommits, { desc = "Git: File history" })
 map("x", "<leader>gl", telescope.git_bcommits_range, { desc = "Git: Selection history" })
